@@ -1,6 +1,6 @@
 # Hardware Specifications, Partition Layout & Boot Chain
 
-Evidence tags follow KonOS rules: `VERIFIED_DEVICE` (observed directly on the physical Kon-Tiki 2 unit), `VERIFIED_SOURCE` (verified in source code, binaries, or signed OTA metadata), `COMMUNITY_REPORTED`, `INFERRED`, and `UNKNOWN`.
+Evidence tags follow KontikiOS rules: `VERIFIED_DEVICE` (observed directly on the physical Kon-Tiki 2 unit), `VERIFIED_SOURCE` (verified in source code, binaries, or signed OTA metadata), `COMMUNITY_REPORTED`, `INFERRED`, and `UNKNOWN`.
 
 ## 1. Hardware Specifications
 
@@ -42,7 +42,7 @@ Evidence tags follow KonOS rules: `VERIFIED_DEVICE` (observed directly on the ph
 | 47 | `onyxconfig` | `10616832` | `65536` | `32.0 MiB` | Device-unique ONYX config |
 | 48 | `userdata` | `10682368` | `50388959` | `~24.03 GiB` | Ends at LBA `61071326`; Android `forceencrypt=footer` |
 
-Full 48-row layout is preserved in [partition-layout.md](../reverse-engineering/partition-layout.md).
+Full 48-row partition layout is preserved in [`hw-discovery/docs/reverse-engineering/partition-layout.md`](https://github.com/KontikiOS/hw-discovery/blob/main/docs/reverse-engineering/partition-layout.md).
 
 ## 3. Boot Chain
 

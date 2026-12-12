@@ -4,9 +4,9 @@
 
 ### Working Programmer (`VERIFIED_DEVICE` for Read-Only & Bounded 4 KiB `<program>`)
 - **Filename:** `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin`
-- **Historical aliases:**
-  - `QC_SDM636.bin` (local rename by `mergen3107` in `bkerler/edl#125`)
-  - `qualcomm/factory/sdm630/000ac0e100000000_7be49b72f9e43372_fhprg_asus_peek.bin` (identical Git blob `6461308d3c49f77dd87e9b0d628315b4b6203677` in `bkerler/Loaders`)
+- **Historical aliases & `QC_SDM636.bin` distinction:**
+  - `qualcomm/factory/sdm630/000ac0e100000000_7be49b72f9e43372_fhprg_asus_peek.bin` (byte-identical Git blob `6461308d3c49f77dd87e9b0d628315b4b6203677` in `bkerler/Loaders`)
+  - **`QC_SDM636.bin` (historical context):** Used by `mergen3107` in `bkerler/edl#125` and MobileRead `t=341084`; **the original `QC_SDM636.bin` bytes/hashes have never been recovered or compared against `fhprg_bqx2_peek.bin`**, so binary equivalence is **not** claimed. `fhprg_bqx2_peek.bin` is our experimentally verified working alternative.
 - **Size:** `634,384` bytes
 - **MD5:** `0f159e0b43ad95974e4ce507ee362aec` (exact match to Renate's published hash on MobileRead `t=341084` / `t=344195`)
 - **SHA-256:** `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`

@@ -14,8 +14,9 @@ Following up on the earlier Kon-Tiki 2 report and the question about `QC_SDM636.
 
 We verified Sahara and Firehose behavior (full read-only backup + bounded 4 KiB `<program>` write/restore validation) on an **ONYX BOOX Kon-Tiki 2** (firmware `3.3.2-mc`, build `13752`, Qualcomm SDM636, Samsung `DX68MB` eMMC):
 
-1. **Programmer identification & verification:**
-   - `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` from `bkerler/Loaders` (`d204545de8cda512653ae286b73a364d1a4d0574`, size `634,384` B, SHA-256 `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`) has **MD5 `0f159e0b43ad95974e4ce507ee362aec`**, matching Renate's hash (`onyxldr.htm`) and the `fhprg_asus_peek.bin` blob (`6461308d...`).
+1. **Programmer identification & relationship to `QC_SDM636.bin`:**
+   - The original `QC_SDM636.bin` file used by `mergen3107` was not recovered from the earlier attachments and has not been byte-compared; we do not assume binary equivalence.
+   - Our experimentally verified working alternative is `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` from `bkerler/Loaders` (`d204545de8cda512653ae286b73a364d1a4d0574`, size `634,384` B, SHA-256 `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`, **MD5 `0f159e0b43ad95974e4ce507ee362aec`**, matching Renate's `onyxldr.htm` hash and `fhprg_asus_peek.bin` blob `6461308d...`).
    - Sahara reports `Sahara v2`, `HWID=0x000cc0e100000000` (`MSM_ID=0x000cc0e1`, `OEM_ID=0x0000`, `MODEL_ID=0x0000`), and Qualcomm's default `secboot_sha2_root` (`PK_HASH=0x7be49b72f9e4337223ccb84d6eccca4e61ce16e3602ac2008cb18b75babe6d09`).
 
 2. **Confirmed Firehose behavior & protocol quirks:**
@@ -39,8 +40,8 @@ Full multi-partition flashing / `<erase>` / `<patch>` and physical PCB test poin
 ```text
 Quick technical confirmation for Kon-Tiki 2 owners looking for verified EDL backup and write details:
 
-1. Programmer MD5/SHA-256:
-The working loader `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` (634,384 bytes) has MD5 `0f159e0b43ad95974e4ce507ee362aec` (matching Renate's hash) and SHA-256 `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`.
+1. Programmer MD5/SHA-256 (`QC_SDM636.bin` vs `fhprg_bqx2_peek.bin`):
+Note that the original `QC_SDM636.bin` bytes from #125 have never been recovered for hash comparison (so binary equivalence is unknown). Our verified working programmer on Kon-Tiki 2 is `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` (634,384 bytes), MD5 `0f159e0b43ad95974e4ce507ee362aec` (matching Renate's hash) and SHA-256 `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`.
 
 2. Verified results on stock 3.3.2-mc (build 13752):
 - Sahara reports `HWID=0x000cc0e100000000` and default `PK_HASH=0x7be49b72f9e4337223ccb84d6eccca4e61ce16e3602ac2008cb18b75babe6d09`.

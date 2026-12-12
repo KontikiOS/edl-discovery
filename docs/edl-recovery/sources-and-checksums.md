@@ -6,7 +6,7 @@ All third-party binaries are **excluded from Git**. Use [`tools/recovery/fetch_a
 
 | Artifact | Original URL | Version / Build | Size (B) | MD5 | SHA-256 | Class & License |
 |---|---|---|---:|---|---|---|
-| `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` | `https://github.com/bkerler/Loaders/raw/d204545de8cda512653ae286b73a364d1a4d0574/qualcomm/factory/sdm636/000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` | Firehose build `Feb  4 2018 @ 00:51:33` (`Loaders` `d204545`, blob `6461308`) | `634,384` | `0f159e0b43ad95974e4ce507ee362aec` | `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b` | `LICENSE_RESTRICTED` (Proprietary Qualcomm/Wingtech test-signed binary; no OSI license) |
+| `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` | `https://github.com/bkerler/Loaders/raw/d204545de8cda512653ae286b73a364d1a4d0574/qualcomm/factory/sdm636/000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` (also `qualcomm/factory/sdm630/000ac0e100000000_7be49b72f9e43372_fhprg_asus_peek.bin` at same rev) | Firehose build `Feb  4 2018 @ 00:51:33` (`Loaders` `d204545`, blob `6461308`), verified `2026-12-12` on `Kon_Tiki2` (`13752`) | `634,384` | `0f159e0b43ad95974e4ce507ee362aec` | `b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b` | `LICENSE_RESTRICTED` (Proprietary Qualcomm/Wingtech test-signed binary; no OSI license — not committed to Git) |
 | `edl_log_xml.zip` | `https://github.com/bkerler/edl/files/6978698/edl_log_xml.zip` | 2021-08-12 (`bkerler/edl#125`) | `4,703` | `85cc3fd296337ef1b9de112c1c982e05` | `962117f44d1e0292e28ed9f5b8d795a2f032ae9f755c1d7e44d75145fdcd85dc` | `PUBLIC` (Public GitHub issue logs + `rawprogram0.xml`) |
 | `update.upx` | `https://onyx-boox.ru/files/kontiki2/update.upx` | `3.3.2-mc` build `13752` (ETag `"6728a2b9-73399059"`) | `1,933,152,345` | `f9b52a4de1c7fad4c565a644b464ce11` | `c2216ff75e87e0534dfb160074b048c3a11d14f1a5a35aa78b087dd284769fe0` | `LICENSE_RESTRICTED` (Proprietary ONYX firmware update) |
 | `boot.img` (from `update.upx`) | Extracted from `update.upx` via `inspect_ota.py` | `3.3.2-mc` build `13752` | `12,973,352` | — | `bfb6f6e53c33ca32d488510dde49cc7be3fd5b6cf6bb78e3ededebf21782c1be` | `LICENSE_RESTRICTED` (Proprietary/GPL kernel+DTB vendor image) |
@@ -33,3 +33,9 @@ python3 tools/recovery/fetch_artifacts.py --out-dir artifacts/external
 # Also fetch the 1.93 GB official OTA update.upx (optional)
 python3 tools/recovery/fetch_artifacts.py --out-dir artifacts/external --include-ota
 ```
+
+## 4. Long-Term Preservation & External Mirrors
+
+- **Original code license note:** Scripts authored in `tools/recovery/` currently carry no repository-wide `LICENSE` file (pending owner choice; `MIT` or `Apache-2.0` recommended). They are an independent `pyusb` implementation using Qualcomm XML command semantics, cross-referenced against [`bkerler/edl`](https://github.com/bkerler/edl) (`GPL-3.0`).
+- **Proprietary binaries (`LICENSE_RESTRICTED`):** `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` and ONYX `update.upx` are not stored in Git due to proprietary licensing. For long-term preservation beyond upstream Git/HTTP URLs, verify any community or Proton Drive mirror copy strictly against the MD5 (`0f159e0b43ad95974e4ce507ee362aec`) and SHA-256 (`b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`) above before running `firehose_ro.py` or `edl_backup.py`.
+- **`QC_SDM636.bin` provenance:** Historically cited in `bkerler/edl#125` (`mergen3107`); original file has not been recovered or compared against `fhprg_bqx2_peek.bin` — binary equivalence is **not** claimed.

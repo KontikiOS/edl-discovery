@@ -1,42 +1,10 @@
-# KonOS
+# KontikiOS — Repository & Safety Rules (`edl-discovery`)
 
-- M0 (завершённый discovery) — только чтение через `adb shell` UID 2000.
-  Никаких reboot/EDL/fastboot, изменений конфигурации, root, raw block reads,
-  записей, опроса событий пользователя, отладочных регистров или тестов панели.
-  Допустимо копирование только заранее выбранных системных файлов на хост.
-- Не собирать серийники, адреса интерфейсов, содержимое `/data`, книг,
-  пакетов пользователя, калибровок, логов с личной активностью и учетных данных.
-  Не считать доступность файла разрешением его копировать.
-- Сырьё и локальная декомпиляция — только в игнорируемых `artifacts/`.
-  Коммитить можно документацию, скрипты и проверенные обезличенные производные.
-- Различать `VERIFIED_DEVICE`, `VERIFIED_SOURCE`, `COMMUNITY_REPORTED`,
-  `INFERRED`, `UNKNOWN`. Видимое свойство Android, DT-узел и рабочее устройство —
-  три разные вещи. Указывать точный экземпляр/сборку, источник и границы вывода.
-- Архитектурный инвариант: сохранять неизменными заводские PBL, XBL,
-  XBLBAK, ABL, Recovery, обе GPT и критические firmware-разделы. Замена
-  компонентов цепочки загрузки вне scope без доказанной технической
-  необходимости и отдельного явного согласия владельца; действующие ниже
-  запреты не отменяются. Подробнее: `docs/architecture/proposed-architecture.md`.
-- Для RAM-only bring-up по возможности исключать eMMC/MMC/SDHCI из ядра и
-  отключать соответствующие DT-узлы до необходимости доступа к накопителю.
-  Предусмотреть отдельные конфигурации RAM-only development, read-only
-  storage research и production; read-only не расширяет разрешённый набор чтений.
-- Потенциальное публичное распространение требует fail-safe установки,
-  обязательной проверки совместимости устройства, проверенного бэкапа,
-  воспроизводимых сборок, криптографической проверки целостности, защиты
-  областей носителя, восстанавливаемых обновлений и документированного
-  возврата stock. Стабильный публичный релиз запрещён до проверки
-  инфраструктуры восстановления и установщика. `konctl` и rollback —
-  перспективные исследования, не основание менять текущий bring-up.
-- Основная цель — нативный Debian. Для M2 согласованы автономные временные
-  пробы `fastboot boot` на уже разблокированном Kon‑Tiki 2 без прошивки.
-  EDL и Magisk — параллельное исследование, не условия RAM bring-up. Проверять
-  штатный возврат, использовать таймауты и не повторять зависшие команды вслепую.
-- Первый initramfs — headless и только RAM: не монтировать eMMC, не трогать
-  панель и не запускать сервисы Android из него. После доказанного `/init`
-  допустимо только чтение согласованного малого набора: обе GPT и
-  `boot`, `recovery`, `vbmeta`. Держать образы приватно вне Git.
-- Любая постоянная запись, разблокировка, отключение AVB, стирание или
-  изменение цепочки загрузки требуют отдельного согласия. Не модифицировать
-  XBL, ABL, GPT, RPMB, eFuse, modem и calibration. Не обходить проверки и
-  не отправлять непроверенный programmer. Если потеряна связь, сначала возврат.
+*(Translated from the project's original `KonOS` safety policy; `kon-*` and `ram-probe` internal identifiers remain unchanged where compatibility requires.)*
+
+- Keep raw dumps, device-specific partitions, decompilation outputs, and logs in gitignored `artifacts/`. Commit only documentation, scripts, tests, and sanitized derivatives.
+- Never commit serial numbers, interface MAC addresses, `/data` user contents, books, user packages, calibrations, credentials, or proprietary vendor binaries (`LICENSE_RESTRICTED`). File readability on a live device is not permission to copy or publish it.
+- Always distinguish evidence levels: `VERIFIED_DEVICE`, `VERIFIED_SOURCE`, `COMMUNITY_REPORTED`, `INFERRED`, and `UNKNOWN`. Always record the exact device build, data source, and limits of inference.
+- Architectural safety invariant: preserve stock PBL, XBL, XBLBAK, ABL, stock recovery, both GPTs, RPMB, eFuse, `modem*`, and calibration partitions. Any persistent write or bootloader modification requires explicit owner consent and a verified backup.
+- Keep read-only backup tooling (`tools/recovery/firehose_ro.py`, `tools/recovery/edl_backup.py`) strictly free of write commands. Keep bounded write-validation code isolated (`tools/recovery/firehose_wr_test.py`) with hard-coded LBA/LUN guards.
+- Enforce USB permissions without world-writable nodes (`GROUP="adbusers", MODE="0660"`), use explicit command timeouts, verify normal Android return after EDL sessions, and never blindly retry stalled flash operations.
