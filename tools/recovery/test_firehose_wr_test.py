@@ -157,7 +157,7 @@ class StatefulMockFirehoseTransport:
         self._expect_zlp = False
         self.stray_corrupt_lba: int | None = None
 
-    def clone_after_reboot(self) -> StatefulMockFirehoseTransport:
+    def clone_after_reboot(self) -> "StatefulMockFirehoseTransport":
         fresh = StatefulMockFirehoseTransport(
             max_payload=self.max_payload,
             total_blocks=self.total_blocks,
