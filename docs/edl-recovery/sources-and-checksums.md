@@ -37,6 +37,20 @@ python3 tools/recovery/fetch_artifacts.py --out-dir artifacts/external --include
 
 ## 4. Long-Term Preservation & External Mirrors
 
-- **Original code license note:** Scripts authored in `tools/recovery/` currently carry no repository-wide `LICENSE` file (pending owner choice; `MIT` or `Apache-2.0` recommended). They are an independent `pyusb` implementation using Qualcomm XML command semantics, cross-referenced against [`bkerler/edl`](https://github.com/bkerler/edl) (`GPL-3.0`).
-- **Proprietary binaries (`LICENSE_RESTRICTED`):** `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` and ONYX `update.upx` are not stored in Git due to proprietary licensing. For long-term preservation beyond upstream Git/HTTP URLs, verify any community or Proton Drive mirror copy strictly against the MD5 (`0f159e0b43ad95974e4ce507ee362aec`) and SHA-256 (`b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`) above before running `firehose_ro.py` or `edl_backup.py`.
+- **Project licensing:** Original recovery tools/tests are MIT and original documentation is CC-BY-SA-4.0; see the repository license files and [`THIRD_PARTY_NOTICES.md`](../../THIRD_PARTY_NOTICES.md). The PyUSB-based EDL implementation is independently written and cross-referenced against [`bkerler/edl`](https://github.com/bkerler/edl) (`GPL-3.0`); that source is not copied or bundled.
+- **Third-party firmware (`LICENSE_RESTRICTED`):** The programmer and ONYX `update.upx` are not covered by the project license and remain outside Git. The owner separately publishes the tested programmer through the [Proton Drive mirror](#public-firehose-mirror); the OTA is not mirrored.
 - **`QC_SDM636.bin` provenance:** Historically cited in `bkerler/edl#125` (`mergen3107`); original file has not been recovered or compared against `fhprg_bqx2_peek.bin` — binary equivalence is **not** claimed.
+
+### Public Firehose mirror
+
+**[Proton Drive — KontikiOS](https://drive.proton.me/urls/74EAT9J9EG#3zfaIupntfnT)** is a public folder, not a direct binary URL. On 2026-12-12 UTC it opened without signing in and contained only the file below. The downloaded copy matched the local reference from §1 byte for byte. This host check establishes file identity, not redistribution rights or compatibility with other devices. The automated fetcher still uses the pinned upstream source.
+
+```text
+000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin
+Size:   634384 bytes
+SHA256: b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b
+```
+
+Compare the downloaded file with **both** values before use. Reject any mismatch. This is the tested alternative, not a recovered copy of `QC_SDM636.bin`.
+
+Never share the [private recovery archive](backup-and-verification.md#4-private-archive-for-long-term-storage-proton-drive), its staging directory, or their parent folder. They contain device-specific data. The OTA package is not part of this mirror.

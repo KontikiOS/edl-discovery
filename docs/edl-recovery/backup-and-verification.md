@@ -70,6 +70,8 @@ EOF
 
 ## 3. Backup Integrity Verification
 
+`OUT` is the full user-area backup. Set `SMALL_SAFE_DIR` to the separate, independently acquired `small-safe` backup before cross-checking. If it is unavailable, omit `--reference-dir` and report the independent comparison as **not performed**.
+
 1. **Manifest, sizes, SHA-256, GPT CRC & cross-reference verification:**
    ```sh
    python3 tools/recovery/edl_backup.py verify \
@@ -79,13 +81,16 @@ EOF
    - Exact byte lengths and SHA-256 digests of every file in `manifest.json`.
    - Primary & backup GPT header CRC-32, entry array CRC-32, primary==backup equality, unique non-zero partition GUIDs, non-overlapping bounds, and match with M0 boot-chain extents (`verify_backup.py`).
    - Exact match between `gpt_main0.bin`/`gpt_backup0.bin` and the first 34 / last 33 sectors of `mmcblk0_user_area.raw`.
-   - Exact slice SHA-256 match of `boot`, `recovery`, and `vbmeta` inside `mmcblk0_user_area.raw` against independently read reference copies.
+   - Slice SHA-256 matches against **available** reference copies. The verifier skips missing files. Require `full_dump_checks.matched_reference_partitions` to list **all three** of `boot`, `recovery` and `vbmeta` before claiming the full independent comparison, even if the command exits successfully.
 2. **Structural verification (never rely on hash equality alone):**
-   - `python3 tools/root/inspect_image.py "$OUT/boot.img"` and `recovery.img` → confirm Android boot header v0, page size `4096`, `kernel_bytes=12965103`, `ramdisk_bytes=6277699` (gzip cpio in recovery).
+   - With `hw-discovery` cloned alongside `edl-discovery`, run `python3 ../hw-discovery/tools/root/inspect_image.py "$SMALL_SAFE_DIR/boot.img"` and repeat for `"$SMALL_SAFE_DIR/recovery.img"`. Both should report Android header v0, `page_bytes=4096` and `kernel_bytes=12965103`. Expect `ramdisk_bytes=0` for boot and `6277699` (gzip) for recovery. The full dump directory alone does not provide these separate images.
    - Confirm `boot[:12973352]` and `recovery[:19252524]` match OTA `boot.img` (`bfb6f6e5...`) and OTA-reconstructed `stock-recovery.img` (`151fbe43...`) byte-for-byte, with zero-filled tails.
 - **Observed full-dump check (`VERIFIED_DEVICE`):** Full `mmcblk0_user_area.raw` (`31,268,536,320` B) completed in `22m31s` (`edl_backup.py verify --reference-dir` completed in `39.7s`), matching `gpt_main0.bin`/`gpt_backup0.bin` (48 partitions), `boot`/`recovery`/`vbmeta` slices, and valid `ext4` superblocks (`0xef53`) at `system` (`774,155` × 4 KiB blocks) and `vendor` (`201,594` × 4 KiB blocks).
 
 ## 4. Private Archive for Long-Term Storage (Proton Drive)
+
+> [!WARNING]
+> This is a private device backup, **not** the [public Firehose mirror](sources-and-checksums.md#public-firehose-mirror). Never enable public link sharing for the archive or its folder. Use a new, nonexistent `--stage-dir`: the current builder deletes an existing staging directory recursively before checking its inputs.
 
 Use `tools/recovery/build_proton_archive.py` to assemble a self-contained private staging directory and uncompressed `.tar` + `.sha256` inside gitignored `artifacts/private_archive/`, including:
 - Full `mmcblk0_user_area.raw`, `gpt_main0.bin`, `gpt_backup0.bin`, `manifest.json`

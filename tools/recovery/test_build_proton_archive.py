@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 import json
 from pathlib import Path
 import tarfile
@@ -8,6 +11,27 @@ from build_proton_archive import build_archive_tree
 
 
 class BuildProtonArchiveTest(unittest.TestCase):
+    def test_existing_stage_directory_is_preserved(self):
+        with tempfile.TemporaryDirectory() as d:
+            stage = Path(d) / "existing-stage"
+            stage.mkdir()
+            sentinel = stage / "keep.txt"
+            sentinel.write_text("do not delete")
+
+            with self.assertRaises(FileExistsError):
+                build_archive_tree(
+                    repo_root=Path(d) / "missing-repo",
+                    full_dump_dir=Path(d) / "missing-full",
+                    small_backup_dir=Path(d) / "missing-small",
+                    boot0_path=None,
+                    boot1_path=None,
+                    loader_path=Path(d) / "missing-loader.bin",
+                    ota_upx_path=None,
+                    stage_dir=stage,
+                )
+
+            self.assertEqual(sentinel.read_text(), "do not delete")
+
     def test_build_archive_tree_and_tar(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

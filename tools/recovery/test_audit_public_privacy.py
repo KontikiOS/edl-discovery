@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 from pathlib import Path
 import tempfile
 import unittest

@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 """Verify local Kon-Tiki 2 GPT slices and independently read boot-chain copies."""
 
 import argparse

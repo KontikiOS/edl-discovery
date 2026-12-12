@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 """Assemble and verify a private Proton Drive recovery archive (never commit output)."""
 
 from __future__ import annotations
@@ -51,7 +54,7 @@ def build_archive_tree(
     tar_out: Path | None = None,
 ) -> dict:
     if stage_dir.exists():
-        shutil.rmtree(stage_dir)
+        raise FileExistsError(f"Stage directory already exists: {stage_dir}")
     stage_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
 
     # 1. Full eMMC user-area dump + GPTs + manifest

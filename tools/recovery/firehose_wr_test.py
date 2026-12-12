@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 """Strictly range-bounded Firehose write/restore validation utility.
 
 This module is separate from firehose_ro.py so read-only tools remain

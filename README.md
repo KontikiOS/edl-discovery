@@ -19,7 +19,8 @@ In August 2021, user `mergen3107` reported successfully talking to Firehose on a
   ```sh
   python3 tools/recovery/fetch_artifacts.py --out-dir artifacts/external
   ```
-  See [Sources, Licenses & Checksums](docs/edl-recovery/sources-and-checksums.md) for the pinned upstream `bkerler/Loaders` URL (revision `d204545`), verification date (`2026-12-12`), and mirror checksum notes. **Proprietary vendor binaries are not redistributed in this repository.**
+  See [Sources, Licenses & Checksums](docs/edl-recovery/sources-and-checksums.md) for the pinned upstream `bkerler/Loaders` URL (revision `d204545`, verified `2026-12-12`).
+- **[Download the Firehose programmer from Proton Drive](https://drive.proton.me/urls/74EAT9J9EG#3zfaIupntfnT)** — public folder for the standalone `bqx2_peek` file, not a recovery backup. [Verify the size and SHA-256](docs/edl-recovery/sources-and-checksums.md#public-firehose-mirror) before use.
 
 ---
 
@@ -127,9 +128,10 @@ python3 -m unittest discover -s tools/recovery -v
 
 ## Licensing & Attribution
 
-- **Original utilities & documentation in `tools/recovery/` and `docs/`:** Authored for KontikiOS (initially under the KonOS research phase); no repository-wide `LICENSE` file has been applied yet (pending explicit owner selection; `MIT` or `Apache-2.0` is recommended for original host scripts).
+- **Project source and docs:** Original tools/tests under `tools/` are MIT; original docs are CC-BY-SA-4.0. See [`LICENSE`](LICENSE) and [`LICENSE-DOCS`](LICENSE-DOCS), plus file-level SPDX notices.
 - **Upstream references (not vendored):** Protocol behavior was cross-checked against [`bkerler/edl`](https://github.com/bkerler/edl) (`GPL-3.0`, audited at `2ce7cf2`); code in this repository is an independent `pyusb` implementation using Qualcomm XML command semantics.
 - **Proprietary third-party binaries (`LICENSE_RESTRICTED`):** `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin` (Qualcomm / Wingtech test-signed Firehose binary, no OSI license) and ONYX `update.upx` / extracted bootloader components are excluded from Git and fetched directly from upstream sources with hash verification.
+- **Firehose mirror:** The owner-published Proton Drive link is in [Sources & Checksums](docs/edl-recovery/sources-and-checksums.md#public-firehose-mirror). The binary is third-party firmware and is not relicensed by this project.
 
 ## Related KontikiOS Repositories
 

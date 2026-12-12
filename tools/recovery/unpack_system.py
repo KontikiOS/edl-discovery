@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 """Rebuild the offline Kon-Tiki 2 system ext4 from full OTA v4 transfer data."""
 
 import argparse

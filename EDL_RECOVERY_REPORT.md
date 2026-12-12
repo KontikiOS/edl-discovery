@@ -2,6 +2,7 @@
 
 **Device:** ONYX BOOX Kon-Tiki 2 (`Kon_Tiki2`, Qualcomm SDM636, Nova3 board family, Samsung `DX68MB` eMMC, stock firmware `3.3.2-mc`, build `13752`).
 **Historical context:** Initial EDL research originated on the `edl-recovery-research` branch of the legacy `KonOS` repository before splitting into [`KontikiOS/edl-discovery`](https://github.com/KontikiOS/edl-discovery).
+The [original Russian lab notes](https://github.com/KontikiOS/edl-discovery/blob/5fc2e1d1f86982f2886330ae869f92a9fe1dea14/EDL_RECOVERY_REPORT.md#L66-L175) preserve the host-tool review, protocol observations and readback comparisons. They are historical evidence, not instructions to repeat the write test.
 
 > [!IMPORTANT]
 > **Verification boundary:** This research experimentally confirms **read-only EDL diagnostics and full user-area backup** plus **controlled bounded local `<program>` write and restoration of 4 KiB** (`LUN 0`, center of partition `rawdump`, `LBA 10354688..10354695`), with persistence verified across two full EDL/Android restarts.

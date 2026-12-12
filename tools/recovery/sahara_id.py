@@ -1,4 +1,7 @@
 #!/usr/bin/env python3
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 KontikiOS contributors
+
 """Read-only Qualcomm Sahara identification tool (never uploads a programmer)."""
 
 from __future__ import annotations
