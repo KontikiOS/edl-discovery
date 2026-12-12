@@ -1,6 +1,6 @@
 # Read-Only Backup Procedure & Integrity Verification
 
-All backup utilities in `tools/recovery/` are **strictly read-only by construction**: they contain no XML builders for `<program>`, `<erase>`, `<patch>`, `<firmwarewrite>`, `<setbootablestoragedrive>`, `<poke>`, or arbitrary raw XML, require `--expected-sha256` on the Firehose binary, and explicitly block `LUN 3` (`RPMB`).
+All backup utilities (`firehose_ro.py`, `edl_backup.py`) in `tools/recovery/` are **strictly read-only by construction**: they contain no XML builders for `<program>`, `<erase>`, `<patch>`, `<firmwarewrite>`, `<setbootablestoragedrive>`, `<poke>`, or arbitrary raw XML, require `--expected-sha256` on the Firehose binary, and explicitly block `LUN 3` (`RPMB`). Bounded 4 KiB write/restore validation lives separately in `tools/recovery/firehose_wr_test.py`.
 
 ## 1. Pre-Flight Checklist
 
@@ -45,7 +45,7 @@ uv run --no-project --with pyusb python3 tools/recovery/edl_backup.py run \
   --profile full-user-area --chunk-sectors 16384 --resume --out-dir "$OUT"
 ```
 - **Profiles:** `small-safe` (`boot`, `recovery`, `vbmeta` + GPTs), `critical` (44 firmware/boot partitions + GPTs, no `userdata`), `full-user-area` (full LUN 0 + GPTs).
-- **USB error recovery (`--resume`):** Progress is checkpointed atomically to `*.state.json.tmp` → `*.state.json` after each completed chunk. If USB drops mid-chunk, re-running with `--resume` truncates the partial output file back to `done_sectors * 512` bytes and resumes cleanly from the exact sector boundary.
+- **USB error recovery (`--resume` & post-Sahara quirk):** Progress is checkpointed atomically to `*.state.json.tmp` → `*.state.json` after each completed chunk. If USB drops mid-chunk, re-running with `--resume` truncates the partial output file back to `done_sectors * 512` bytes and resumes cleanly from the exact sector boundary. If the very first `<nop />` immediately after `SAHARA_DONE_RSP` times out (`[Errno 110]`), wait ~2 s and re-run with `--skip-sahara` (Firehose is already resident in RAM).
 
 ### Step D — Optional Read of Hardware `boot0` / `boot1` (LUN 1 / LUN 2)
 `VERIFIED_DEVICE`: Both `boot0` (`LUN 1`) and `boot1` (`LUN 2`) are `8,192` sectors (`4,194,304` B) and are 100% `0x00` on this unit. They can be read safely without changing eMMC `EXT_CSD`:

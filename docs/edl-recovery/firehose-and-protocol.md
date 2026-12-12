@@ -2,7 +2,7 @@
 
 ## 1. Verified Firehose Compatibility
 
-### Working Programmer (`VERIFIED_DEVICE` for Read-Only)
+### Working Programmer (`VERIFIED_DEVICE` for Read-Only & Bounded 4 KiB `<program>`)
 - **Filename:** `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin`
 - **Historical aliases:**
   - `QC_SDM636.bin` (local rename by `mergen3107` in `bkerler/edl#125`)
@@ -20,7 +20,7 @@
   2. Intermediate: `CN=WINGTECH Attestation CA`
   3. Root CA: `CN=WINGTECH Root CA 1`, `OU=General Use Test Key (for testing 13 only)`, DER SHA-256 `cd47cd2fd76e812dd08329a201dcd6e9c26a2e12b4083dc513b7dfb4ae963f83`.
 - **Why it runs on Kon-Tiki 2:** Although the embedded cert specifies SDM630 (`000AC0E1`) and Wingtech's test CA rather than `000CC0E1` / `7be49b72...`, the Kon-Tiki 2 PBL reports `OEM_ID=0x0000`, `MODEL_ID=0x0000`, and Qualcomm's default `secboot_sha2_root` (`7be49b72...`) and accepts the programmer into RAM.
-- **Write support status:** **UNVERIFIED.** `Supported Functions` advertises `program`, `erase`, `patch`, `firmwarewrite`, `setbootablestoragedrive`, `peek`, `poke`, `power`, `read`, `getstorageinfo`, `getsha256digest`, `configure`, `nop`, `benchmark`, `ufs`, `emmc`, `xml`. Only `nop`, `configure`, `getstorageinfo`, `read`, and `<power value="reset"/>` were tested.
+- **Write support status:** `EDL Write`, `EDL Local Restore`, `Write Persistence`, and `Restore Persistence` are **`VERIFIED_DEVICE`** for a bounded `4,096`-byte `<program>` range (`LUN 0`, `LBA 10354688..10354695` inside `rawdump`); static disassembly (`0x14026a5c..0x14026a74`, `0x1402b738`) confirms the VIP validation flag is cleared (`0`) at startup so `<program>` writes raw chunks without digest tables. `Full Device Restore` (`<erase>`, `<patch>`, repartition, and critical partitions) remains **`UNVERIFIED`**. Only `nop`, `configure`, `getstorageinfo`, `read`, bounded `<program>`, and `<power value="reset"/>` were tested.
 
 ### Non-Working / Incompatible Loaders
 | Loader | Status | Reason |
@@ -49,12 +49,28 @@
    - Requesting `1048576` receives `NAK` with `MaxPayloadSizeToTargetInBytesSupported="32768"`; retrying `<configure>` with `32768` returns `ACK`.
 6. **`bkerler/edl` (`2ce7cf2`) `gpt` subcommand bug (`VERIFIED_SOURCE`):**
    - In `edlclient/Library/firehose_client.py` lines 247–255, `write_handle.write(data)` is commented out, so `edl gpt` prints `Dumped` without saving `gpt_main0.bin` or `gpt_backup0.bin`. Use `tools/recovery/firehose_ro.py read-gpt` or `tools/recovery/edl_backup.py`.
+7. **Post-Sahara startup USB timing quirk & reconnect procedure (`VERIFIED_DEVICE`):**
+   - On every fresh EDL session immediately after `sahara_upload_programmer` completes `SAHARA_DONE_RSP`, sending `<nop value="ping" />` right away reproducibly fails with `USB write error: [Errno 110] Operation timed out` while `fhprg_bqx2_peek.bin` finishes initializing eMMC/USB RX buffers in RAM.
+   - **Correct reconnect procedure:** Wait **~2 s** after `SAHARA_DONE_RSP` (or if `[Errno 110]` occurs, reconnect without re-uploading the ELF using `--skip-sahara` / probing `<nop value="ping" />` for `already_firehose`). Repeated Sahara uploads against an already running Firehose target will time out waiting for `SAHARA_HELLO_REQ`.
 
-## 3. Known Issues and Troubleshooting
+## 3. Bounded Write & Restore Validation (`VERIFIED_DEVICE`)
+
+Validated with the separate, range-locked [`tools/recovery/firehose_wr_test.py`](../../tools/recovery/firehose_wr_test.py) harness (`firehose_ro.py` remains strictly read-only) on `LUN 0`, `LBA 10354688..10354695` (`8` sectors = `4,096` B, `0x13c000000..0x13c001000`) in the all-zero center of `rawdump` (`10223616..10485759`, `128 MiB`):
+
+1. **Pre-write baseline (`rawdump_pre` + both GPTs):** Primary (`00a06830...`) and backup (`07099137...`) GPT CRC-32 verified (`48` partitions); full `rawdump` (`134,217,728` B) all `0x00` (`SHA-256: 254bcc3f...`), target & 8-sector guards (`ad7facb2...`).
+2. **`write-test`:** Single `<program>` transaction (`4,096` B, `1` chunk, `ZlpAwareHost="1"`) logged `Finished programming start_sector 10354696 and TotalSectorsToProgram 8`. Immediate readback matched pattern (`1d8a0b9d...`), full `rawdump_post_write` (`dc4ef7ec...`) confirmed **only** the permitted `4,096` B changed (`rawdump_only_permitted_4096_changed=true`), and both GPTs stayed unchanged.
+3. **1st EDL restart (`verify-and-restore`):** Cycled `<power value="reset"/>` → booted stock Android → `adb reboot edl` → fresh Sahara upload. Pattern persisted (`1d8a0b9d...`); restored original `4,096` B via `<program>`; full `rawdump_post_restore` matched `rawdump_pre` byte-for-byte (`254bcc3f...`); primary/backup GPT CRCs & hashes unchanged.
+4. **2nd EDL restart (`verify-post-restore`):** Cycled `<power value="reset"/>` → booted stock Android → `adb reboot edl` → fresh Sahara upload + `--skip-sahara` reconnect. Confirmed byte-exact match of all `134,217,728` B of `rawdump` (`254bcc3f...`) and unchanged both GPTs, then cleanly returned to Android (`Kon_Tiki2`, build `13752`).
+
+> [!NOTE]
+> Cycling `<power value="reset"/>` → Android → `adb reboot edl` proves persistence across full SoC resets and fresh Sahara/Firehose RAM sessions, though rebooting with attached battery/USB does not by itself isolate a complete physical `VCC`/`VCCQ` power rail cut to eMMC.
+
+## 4. Known Issues and Troubleshooting
 
 | Symptom | Cause | Resolution |
 |---|---|---|
 | `Permission denied` on `05c6:9008` (`/dev/bus/usb/...`) | Default root-only USB device node + `qcserial` bound to `/dev/ttyUSB0` (`uucp`) | Add scoped udev rule (`GROUP="adbusers", MODE="0660"`, **never `0666`**), reload/trigger udev; `PyUSBTransport` automatically detaches `qcserial`. |
+| `USB write error: [Errno 110] Operation timed out` right after Sahara upload | `fhprg_bqx2_peek.bin` just started via `SAHARA_DONE_RSP` and has not yet armed its Firehose bulk-OUT XML receiver | Wait ~2 s and reconnect with `--skip-sahara` (or probe `<nop value="ping" />` for `already_firehose`) without rebooting or re-uploading the ELF. |
 | `Timed out waiting for SAHARA_HELLO_REQ` | Device is already in Firehose mode, or prior Sahara command session left state machine waiting | Probe with `<nop value="ping" />` first; if no XML response, send `CMD_RESET_STATE_MACHINE` (`0x13`). If still unresponsive, hold Power ~20 s to hard-reset to Android and re-enter EDL. |
 | USB `05c6:900e` instead of `05c6:9008` | Device is in memory-dump/diagnostic mode (e.g., after kernel crash), not Sahara EDL | Firehose cannot load into `900e`. Hold Power ~20 s, wait a few seconds, press Power ~3 s to return to Android. |
 | `verify_backup.py` rejects `vbmeta` with `contains only 0x00` | Live `vbmeta` partition on build `13752` is actually all zeros (`65,536` × `0x00`) | Expected on this stock build; use `edl_backup.py verify` for full manifest verification and `verify_backup.py pair` for `boot`/`recovery`. |
