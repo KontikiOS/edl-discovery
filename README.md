@@ -13,7 +13,7 @@ In August 2021, user `mergen3107` reported successfully talking to Firehose on a
   - Filename (`bkerler/Loaders`): `000cc0e100000000_7be49b72f9e43372_fhprg_bqx2_peek.bin`
   - Byte-identical alias (`bkerler/Loaders`): `qualcomm/factory/sdm630/000ac0e100000000_7be49b72f9e43372_fhprg_asus_peek.bin` (same Git blob `6461308d3c49f77dd87e9b0d628315b4b6203677`)
   - Size: **`634,384` bytes**
-  - MD5: **`0f159e0b43ad95974e4ce507ee362aec`** (matches the MD5 published by Renate on [`temblast.com/ref/onyxldr.htm`](https://temblast.com/ref/onyxldr.htm) and MobileRead [`t=341084`](https://www.mobileread.com/forums/showthread.php?t=341084) / [`t=344195`](https://www.mobileread.com/forums/showthread.php?t=344195))
+  - MD5: **`0f159e0b43ad95974e4ce507ee362aec`** (matches the MD5 published by Renate on [`temblast.com/ref/onyxldr.htm`](https://temblast.com/ref/onyxldr.htm) and MobileRead [`t=341084`](https://www.mobileread.com/forums/showthread.php?t=341084) / [`t=344195`](https://www.mobileread.com/forums/showthread.php?t=344195); both `bqx2`/`asus_peek` entries are also indexed under `7be49b72f9e43372` on [`temblast.com/ref/loaders.htm`](https://www.temblast.com/ref/loaders.htm))
   - SHA-256: **`b3e409558677f9b280fed7851e8cc66f0079ad78ef0b07519a3a98d86c14d41b`**
 - **Fetch & verify reproducibly (never committed to Git):**
   ```sh

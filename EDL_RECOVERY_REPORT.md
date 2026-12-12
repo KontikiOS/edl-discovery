@@ -46,7 +46,7 @@
 ### 2.1 Reference Sources
 - `bkerler/edl` (audited at commit [`2ce7cf2`](https://github.com/bkerler/edl/tree/2ce7cf2d8e7767e0d7f1bba9b25905a5095f85c4)) and [issue #125](https://github.com/bkerler/edl/issues/125) (`mergen3107`, `edl_log_xml.zip`).
 - `bkerler/Loaders` (pinned commit [`d204545`](https://github.com/bkerler/Loaders/tree/d204545de8cda512653ae286b73a364d1a4d0574)).
-- Renate's ONYX loader reference: [`temblast.com/ref/onyxldr.htm`](https://temblast.com/ref/onyxldr.htm) (checked 2026-10-21 revision).
+- Renate's ONYX loader reference: [`temblast.com/ref/onyxldr.htm`](https://temblast.com/ref/onyxldr.htm) (checked 2026-10-21 revision) and general Qualcomm loader catalog [`temblast.com/ref/loaders.htm`](https://www.temblast.com/ref/loaders.htm).
 - MobileRead [`t=341084`](https://www.mobileread.com/forums/showthread.php?t=341084) (Kon-Tiki 2 EDL / `0f159e0b43ad95974e4ce507ee362aec`) and [`t=344195`](https://www.mobileread.com/forums/showthread.php?t=344195) (Nova3 `BOOX_M2_NOVA3_V10`, deep-flash failure, PCB pads, `STORAGE_READ_FAILURE`).
 - Official ONYX BOOX Kon-Tiki 2 OTA [`update.upx`](https://onyx-boox.ru/files/kontiki2/update.upx) (`3.3.2-mc`, build `13752`).
 

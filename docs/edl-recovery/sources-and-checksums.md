@@ -21,6 +21,7 @@ All third-party binaries are **excluded from Git**. Use [`tools/recovery/fetch_a
 - `bkerler/edl#125`: `https://github.com/bkerler/edl/issues/125`
 - `bkerler/Loaders`: `https://github.com/bkerler/Loaders` (pinned commit `d204545de8cda512653ae286b73a364d1a4d0574`)
 - Renate's ONYX Loader Table: `https://temblast.com/ref/onyxldr.htm` (updated 2026-10-21)
+- Renate's Qualcomm Firehose Loaders Index: `https://www.temblast.com/ref/loaders.htm` (HWID / `PK_HASH` / MD5 cross-reference catalog)
 - MobileRead Kon-Tiki 2 thread: `https://www.mobileread.com/forums/showthread.php?t=341084`
 - MobileRead Nova 3 bricked thread: `https://www.mobileread.com/forums/showthread.php?t=344195`
 
