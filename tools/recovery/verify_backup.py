@@ -46,8 +46,9 @@ def verify_gpt(primary, backup, total):
         raise ValueError("invalid user-area size")
     with primary.open("rb") as f:
         mbr = f.read(SECTOR)
+    lba_start, lba_size = struct.unpack_from("<II", mbr, 454)
     if (len(mbr) != SECTOR or mbr[510:] != b"\x55\xaa" or mbr[450] != 0xEE or
-            struct.unpack_from("<II", mbr, 454) != (1, min(total - 1, 0xFFFFFFFF)) or
+            lba_start != 1 or lba_size not in (min(total - 1, 0xFFFFFFFF), 0xFFFFFFFF) or
             any(mbr[462:510])):
         raise ValueError("invalid protective MBR")
     main = read_gpt(primary, 0, 34, 1, total - 1, total)

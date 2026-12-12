@@ -34,6 +34,12 @@ class BackupTest(unittest.TestCase):
             backup_header = header(sectors - 1, 1, sectors - 33)
             backup.write_bytes(entries + backup_header)
             self.assertEqual(verify_gpt(primary, backup, sectors), 3)
+            # Qualcomm factory PMBR uses 0xFFFFFFFF as SizeInLBA even on 32 GiB eMMC.
+            pmbr_qcom = bytearray(pmbr)
+            struct.pack_into("<I", pmbr_qcom, 458, 0xFFFFFFFF)
+            primary.write_bytes(pmbr_qcom + header(1, sectors - 1, 2) + entries)
+            self.assertEqual(verify_gpt(primary, backup, sectors), 3)
+            primary.write_bytes(pmbr + header(1, sectors - 1, 2) + entries)
             entries[0] ^= 1
             backup.write_bytes(entries + header(sectors - 1, 1, sectors - 33))
             with self.assertRaisesRegex(ValueError, "disagree"):
